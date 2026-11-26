@@ -1,4 +1,5 @@
 mod app;
+mod config_file;
 mod onboard_execution;
 mod render;
 mod sensors_simulation;
@@ -10,6 +11,7 @@ use tokio;
 use tokio::sync::{mpsc, oneshot, watch};
 
 use crate::app::get_app;
+use crate::config_file::read_config;
 use crate::onboard_execution::start_onboard;
 use crate::sensors_simulation::start_sensors;
 use crate::websocket::handle_ground_ws_connection;
@@ -44,8 +46,10 @@ async fn async_main(
     as_bridge_tx: oneshot::Sender<AsyncSyncBridge>,
     sa_bridge_rx: oneshot::Receiver<SyncAsyncBridge>,
 ) {
+    let config_file = read_config().await.expect("Failed to read the config file");
+
     let (messages_g2b_tx, messages_b2g_tx, /*events_tx,*/ motors_servos_rx, sensors_tx) =
-        start_onboard().await;
+        start_onboard(config_file.main_algo_config).await;
     let (camera_switch_tx, camera_switch_rx) = watch::channel::<u8>(0);
     camera_switch_tx.send(0).unwrap();
 

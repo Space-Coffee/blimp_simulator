@@ -1,0 +1,26 @@
+{
+  "main_algo_config": {
+    "temperature": 288.15,
+    "base_pressure": 101325.0,
+    "attitude_pid": {
+      "k_p": 1.0,
+      "k_i": 0.15,
+      "k_d": 3.5
+    },
+    "altitude_pid": {
+      "k_p": 1.0,
+      "k_i": 0.15,
+      "k_d": 2.0
+    },
+    "pitch_pid": {
+      "k_p": 1.0,
+      "k_i": 0.15,
+      "k_d": 2.0
+    },
+    "roll_pid": {
+      "k_p": 2.5,
+      "k_i": 0.2,
+      "k_d": 3.0
+    }
+  }
+}

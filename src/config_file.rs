@@ -1,0 +1,19 @@
+use serde;
+use serde_json;
+use tokio;
+
+use blimp_onboard_software::config::BlimpAlgoConfig;
+
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct ConfigFile {
+    pub main_algo_config: BlimpAlgoConfig,
+}
+
+pub async fn read_config() -> Result<ConfigFile, String> {
+    tokio::fs::read_to_string("config.json")
+        .await
+        .map_err(|err| err.to_string())
+        .and_then(|config_str| {
+            serde_json::from_str::<ConfigFile>(&config_str).map_err(|err| err.to_string())
+        })
+}
