@@ -5,11 +5,12 @@ use std::sync::Arc;
 use tokio;
 use tokio::sync::{broadcast, mpsc, watch};
 
-use blimp_onboard_software::config::BlimpAlgoConfig;
 use blimp_onboard_software::obsw_algo::{
     BlimpAction, BlimpEvent, BlimpMainAlgo, BlimpState, MessageB2G, MessageG2B, SensorType,
 };
 use blimp_onboard_software::obsw_interface::BlimpAlgorithm;
+
+use crate::config_file::ConfigFile;
 
 #[derive(Clone)]
 pub enum OnboardSimEvent {
@@ -20,7 +21,7 @@ pub enum OnboardSimEvent {
 }
 
 pub async fn start_onboard(
-    algo_config: BlimpAlgoConfig,
+    config: Arc<ConfigFile>,
 ) -> (
     mpsc::Sender<MessageG2B>,
     broadcast::Sender<MessageB2G>,
@@ -73,7 +74,7 @@ pub async fn start_onboard(
     };
 
     // Execute blimp's main algorithm
-    let blimp_algo = Arc::new(BlimpMainAlgo::new(algo_config));
+    let blimp_algo = Arc::new(BlimpMainAlgo::new(config.main_algo_config.clone()));
     {
         let blimp_algo = blimp_algo.clone();
         tokio::spawn(async move {

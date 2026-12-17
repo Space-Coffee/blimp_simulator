@@ -6,6 +6,8 @@ mod sensors_simulation;
 mod simulation;
 mod websocket;
 
+use std::sync::Arc;
+
 use nalgebra;
 use tokio;
 use tokio::sync::{mpsc, oneshot, watch};
@@ -46,10 +48,10 @@ async fn async_main(
     as_bridge_tx: oneshot::Sender<AsyncSyncBridge>,
     sa_bridge_rx: oneshot::Receiver<SyncAsyncBridge>,
 ) {
-    let config_file = read_config().await.expect("Failed to read the config file");
+    let config_file = Arc::new(read_config().await.expect("Failed to read the config file"));
 
     let (messages_g2b_tx, messages_b2g_tx, /*events_tx,*/ motors_servos_rx, sensors_tx) =
-        start_onboard(config_file.main_algo_config).await;
+        start_onboard(config_file.clone()).await;
     let (camera_switch_tx, camera_switch_rx) = watch::channel::<u8>(0);
     camera_switch_tx.send(0).unwrap();
 
@@ -65,7 +67,7 @@ async fn async_main(
     start_sensors(sa_bridge.pos_rx, sa_bridge.rot_rx, sensors_tx).await;
 
     // WebSocket server for visualizations, etc.
-    let mut ws_server = BlimpGroundWebsocketServer::new("localhost:8765");
+    let mut ws_server = BlimpGroundWebsocketServer::new(&config_file.ws_addr);
     ws_server.bind().await.expect("Failed to bind WS server");
     let server_task = tokio::spawn(async move {
         ws_server
