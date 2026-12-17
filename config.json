@@ -28,5 +28,9 @@
     "roll_setpoint": 0.0,
     "nav_lights_freq": 0.5
   },
-  "ws_addr": "localhost:8765"
+  "ws_addr": "localhost:8765",
+  "physics": {
+    "blimp_mass": 1.0,
+    "gas_volume": 0.8354
+  }
 }

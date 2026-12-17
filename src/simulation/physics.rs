@@ -4,9 +4,8 @@ use bevy::prelude::{
 };
 use nalgebra;
 use nalgebra::{Rotation3, Vector3};
-use std::f64::consts::PI;
 
-use crate::app::{AsyncSyncBridgeRes, SyncAsyncBridgeRes};
+use crate::app::{AsyncSyncBridgeRes, PhysicsConfigRes, SyncAsyncBridgeRes};
 use crate::simulation::constants::{
     AIR_MOLAR_MASS, BASE_TEMPERATURE, GAS_CONSTANT, GRAVITATIONAL_ACCELERATION,
 };
@@ -82,15 +81,17 @@ pub fn apply_gravity(mut query: Query<&mut RigidBody>, time: Res<Time>) {
     }
 }
 
-pub fn apply_buoyancy(mut query: Query<&mut RigidBody>, time: Res<Time>) {
+pub fn apply_buoyancy(
+    mut query: Query<&mut RigidBody>,
+    time: Res<Time>,
+    physics_config: Res<PhysicsConfigRes>,
+) {
     for mut body in query.iter_mut() {
         let pos = body.body.pos.clone();
         let air_density =
             pressure_at(pos.y as f64) * AIR_MOLAR_MASS / GAS_CONSTANT / BASE_TEMPERATURE;
-        let size = nalgebra::Vector3::new(0.5, 0.5, 0.7978);
-        let volume: f64 = 4.0 / 3.0 * PI * size.x * size.y * size.z;
 
-        let buoyancy = air_density * volume * GRAVITATIONAL_ACCELERATION;
+        let buoyancy = air_density * physics_config.0.gas_volume * GRAVITATIONAL_ACCELERATION;
 
         body.body.apply_force_at(
             nalgebra::Vector3::new(0.0, buoyancy as f32, 0.0),

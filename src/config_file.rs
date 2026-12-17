@@ -5,9 +5,16 @@ use tokio;
 use blimp_onboard_software::config::BlimpAlgoConfig;
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct PhysicsConfig {
+    pub blimp_mass: f32,
+    pub gas_volume: f64,
+}
+
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct ConfigFile {
     pub main_algo_config: BlimpAlgoConfig,
     pub ws_addr: String,
+    pub physics: PhysicsConfig,
 }
 
 pub async fn read_config() -> Result<ConfigFile, String> {

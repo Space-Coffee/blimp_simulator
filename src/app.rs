@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use nalgebra;
 use tokio::sync::{oneshot, watch};
 
+use crate::config_file::PhysicsConfig;
 use crate::render::CustomRendererPlugin;
 use crate::simulation::BlimpSimulationPlugin;
 use crate::{AsyncSyncBridge, SyncAsyncBridge};
@@ -22,9 +23,13 @@ pub struct SyncAsyncBridgeRes {
     pub rot_tx: watch::Sender<nalgebra::Rotation3<f32>>,
 }
 
+#[derive(Resource)]
+pub struct PhysicsConfigRes(pub PhysicsConfig);
+
 pub fn get_app(
     as_bridge_rx: oneshot::Receiver<AsyncSyncBridge>,
     sa_bridge_tx: oneshot::Sender<SyncAsyncBridge>,
+    physics_config: PhysicsConfig,
 ) -> App {
     let (pos_tx, pos_rx) = watch::channel((0.0, 0.0, 0.0));
     let (rot_tx, rot_rx) = watch::channel(nalgebra::Rotation3::identity());
@@ -77,6 +82,7 @@ pub fn get_app(
     .insert_resource(Events::<bevy::window::WindowResized>::default())
     .insert_resource(AsyncSyncBridgeRes(as_bridge))
     .insert_resource(SyncAsyncBridgeRes { pos_tx, rot_tx })
+    .insert_resource(PhysicsConfigRes(physics_config))
     .add_plugins(CustomRendererPlugin {})
     .add_plugins(BlimpSimulationPlugin);
 

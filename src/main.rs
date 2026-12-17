@@ -33,22 +33,33 @@ struct SyncAsyncBridge {
 fn main() {
     let (as_bridge_tx, as_bridge_rx) = oneshot::channel::<AsyncSyncBridge>();
     let (sa_bridge_tx, sa_bridge_rx) = oneshot::channel::<SyncAsyncBridge>();
+    let (physics_config_tx, physics_config_rx) = oneshot::channel::<config_file::PhysicsConfig>();
 
     std::thread::spawn(|| {
-        tokio::runtime::Runtime::new()
-            .unwrap()
-            .block_on(async_main(as_bridge_tx, sa_bridge_rx));
+        tokio::runtime::Runtime::new().unwrap().block_on(async_main(
+            as_bridge_tx,
+            sa_bridge_rx,
+            physics_config_tx,
+        ));
     });
 
-    let mut app = get_app(as_bridge_rx, sa_bridge_tx);
+    let physics_config = physics_config_rx
+        .blocking_recv()
+        .expect("Failed to receive the physics config");
+
+    let mut app = get_app(as_bridge_rx, sa_bridge_tx, physics_config);
     app.run();
 }
 
 async fn async_main(
     as_bridge_tx: oneshot::Sender<AsyncSyncBridge>,
     sa_bridge_rx: oneshot::Receiver<SyncAsyncBridge>,
+    physics_config_tx: oneshot::Sender<config_file::PhysicsConfig>,
 ) {
     let config_file = Arc::new(read_config().await.expect("Failed to read the config file"));
+    physics_config_tx
+        .send(config_file.physics.clone())
+        .expect("Failed to send the physics config to the Bevy app");
 
     let (messages_g2b_tx, messages_b2g_tx, /*events_tx,*/ motors_servos_rx, sensors_tx) =
         start_onboard(config_file.clone()).await;

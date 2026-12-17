@@ -5,19 +5,31 @@ use bevy::math::{Vec2, Vec3};
 use bevy::pbr::{DirectionalLight, MeshMaterial3d, StandardMaterial};
 use bevy::prelude::*;
 use rand::Rng;
+
+use crate::app::PhysicsConfigRes;
 use crate::render::camera::GroundCamera;
 use crate::simulation::physics::RigidBody;
 use crate::simulation::BlimpComponent;
 
-fn spawn_tree(cmds: &mut Commands, meshes: &mut ResMut<Assets<Mesh>>, materials: &mut ResMut<Assets<StandardMaterial>>, root: Vec3, size: f32) {
+fn spawn_tree(
+    cmds: &mut Commands,
+    meshes: &mut ResMut<Assets<Mesh>>,
+    materials: &mut ResMut<Assets<StandardMaterial>>,
+    root: Vec3,
+    size: f32,
+) {
     let trunk_length = size / 2.0;
     let trunk_thickness = size / 10.0;
     let leaves_radius = size / 3.0;
     // Trunk
     cmds.spawn((
-        Mesh3d(meshes.add(Cuboid::new(trunk_thickness, trunk_length + leaves_radius / 2.0, trunk_thickness))),
+        Mesh3d(meshes.add(Cuboid::new(
+            trunk_thickness,
+            trunk_length + leaves_radius / 2.0,
+            trunk_thickness,
+        ))),
         MeshMaterial3d(materials.add(Color::srgb(0.55, 0.27, 0.07))),
-        Transform::from_translation(root + Vec3::new(0.0, trunk_length / 2.0, 0.0))
+        Transform::from_translation(root + Vec3::new(0.0, trunk_length / 2.0, 0.0)),
     ));
 
     // Leaves
@@ -26,7 +38,6 @@ fn spawn_tree(cmds: &mut Commands, meshes: &mut ResMut<Assets<Mesh>>, materials:
         MeshMaterial3d(materials.add(Color::srgb(0.0, 0.6, 0.0))),
         Transform::from_translation(root + Vec3::new(0.0, trunk_length + leaves_radius, 0.0)),
     ));
-
 }
 
 pub fn setup(
@@ -35,6 +46,7 @@ pub fn setup(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut camera_transform: Query<&mut Transform, With<GroundCamera>>,
     asset_server: Res<AssetServer>,
+    physics_config: Res<PhysicsConfigRes>,
 ) {
     // Spawn blimp
     // let blimp_mesh = meshes.add(Cuboid::new(1.0, 1.0, 2.5));
@@ -48,7 +60,7 @@ pub fn setup(
                 rot_mat: nalgebra::Matrix3::new(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0),
                 ang_mom: nalgebra::Vector3::zeros(),
                 inv_ine: nalgebra::Matrix3::new(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0),
-                mass: 1.0,
+                mass: physics_config.0.blimp_mass,
             },
         },
         // Mesh3d(blimp_mesh),
@@ -87,13 +99,18 @@ pub fn setup(
     *transform = Transform::from_xyz(16.0, 32.0, 64.0)
         .looking_at(Vec3::new(0.0, 8.0, 0.0), Vec3::new(0.0, 1.0, 0.0));
     let mut rng = rand::rng();
-    
+
     for _ in 0..400 {
         let x = rng.random_range(-500.0f32..500.0f32);
         let z = rng.random_range(-500.0f32..500.0f32);
         let size = rng.random_range(5.0f32..25.0f32);
 
-        spawn_tree(&mut cmds, &mut meshes, &mut materials, Vec3::new(x, 0.0, z), size);
+        spawn_tree(
+            &mut cmds,
+            &mut meshes,
+            &mut materials,
+            Vec3::new(x, 0.0, z),
+            size,
+        );
     }
-
 }
