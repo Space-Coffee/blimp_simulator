@@ -21,7 +21,12 @@
       "k_p": 2.5,
       "k_i": 0.2,
       "k_d": 3.0
-    }
+    },
+    "attitude_setpoint_rate": 1.0,
+    "altitude_setpoint_rate": 0.75,
+    "pitch_setpoint": 0.0,
+    "roll_setpoint": 0.0,
+    "nav_lights_freq": 0.5
   },
   "ws_addr": "localhost:8765"
 }
