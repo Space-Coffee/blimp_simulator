@@ -31,6 +31,9 @@
   "ws_addr": "localhost:8765",
   "physics": {
     "blimp_mass": 1.0,
-    "gas_volume": 0.8354
+    "gas_volume": 0.8354,
+    "motor_force": 0.2,
+    "motor_offset_lateral": 2.0,
+    "motor_offset_axial": 3.0
   }
 }

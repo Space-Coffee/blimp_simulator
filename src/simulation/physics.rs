@@ -105,6 +105,7 @@ pub fn blimp_drive(
     mut query: Query<&mut RigidBody, With<BlimpComponent>>,
     time: Res<Time>,
     as_bridge: Res<AsyncSyncBridgeRes>,
+    physics_config: Res<PhysicsConfigRes>,
 ) {
     let motors_servos_state = as_bridge.as_ref().0.motors_servos_rx.borrow();
     // We should probably use query.single_mut() instead
@@ -112,9 +113,17 @@ pub fn blimp_drive(
         let pos = body.body.pos.clone();
         for i in 0..4 {
             let motor_pos_rel = nalgebra::Vector3::new(
-                if i % 2 == 0 { -2.0 } else { 2.0 },
+                if i % 2 == 0 {
+                    -physics_config.0.motor_offset_lateral
+                } else {
+                    physics_config.0.motor_offset_lateral
+                },
                 0.0,
-                if i < 2 { 3.0 } else { -3.0 },
+                if i < 2 {
+                    physics_config.0.motor_offset_axial
+                } else {
+                    -physics_config.0.motor_offset_axial
+                },
             );
             let pos_with_offset = pos + &(&body.body.rot_mat * &motor_pos_rel);
             let force = body.body.rot_mat
@@ -135,7 +144,8 @@ pub fn blimp_drive(
                     0.0,
                 )
                 * nalgebra::Vector3::new(
-                    0.2 * (if i % 2 == 0 { -1.0 } else { 1.0 })
+                    physics_config.0.motor_force
+                        * (if i % 2 == 0 { -1.0 } else { 1.0 })
                         * motors_servos_state.0[i].clamp(-1.0, 1.0),
                     0.0,
                     0.0,

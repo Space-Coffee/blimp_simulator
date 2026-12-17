@@ -8,6 +8,9 @@ use blimp_onboard_software::config::BlimpAlgoConfig;
 pub struct PhysicsConfig {
     pub blimp_mass: f32,
     pub gas_volume: f64,
+    pub motor_force: f32,
+    pub motor_offset_lateral: f32,
+    pub motor_offset_axial: f32,
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
