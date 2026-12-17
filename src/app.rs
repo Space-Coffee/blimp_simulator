@@ -1,13 +1,8 @@
-use std::sync::Mutex;
-
 use bevy::animation::AnimationPlugin;
 use bevy::app::App;
-use bevy::asset::{AssetPlugin, Assets};
-use bevy::color::Color;
+use bevy::asset::AssetPlugin;
 use bevy::core::{FrameCountPlugin, TaskPoolPlugin};
 use bevy::gilrs::GilrsPlugin;
-use bevy::math::Vec3;
-use bevy::pbr::{MeshMaterial3d, PointLight, StandardMaterial};
 use bevy::picking::DefaultPickingPlugins;
 use bevy::prelude::*;
 use nalgebra;

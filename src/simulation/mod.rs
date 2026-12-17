@@ -1,15 +1,13 @@
+mod camera;
+mod constants;
 mod physics;
 pub mod setup;
 pub mod util;
-mod constants;
-mod camera;
 
-use std::sync::Mutex;
-
-use bevy::app::{App, Plugin, Startup};
-use bevy::prelude::*;
 use crate::simulation::camera::{camera_follow, camera_switch};
 use crate::simulation::physics::PhysicsPlugin;
+use bevy::app::{App, Plugin, Startup};
+use bevy::prelude::*;
 
 pub struct BlimpSimulationPlugin;
 

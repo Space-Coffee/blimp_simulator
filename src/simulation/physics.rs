@@ -3,7 +3,7 @@ use bevy::prelude::{
     Transform, Vec3, With,
 };
 use nalgebra;
-use nalgebra::{Matrix3, Rotation3, Vector3};
+use nalgebra::{Rotation3, Vector3};
 use std::f64::consts::PI;
 
 use crate::app::{AsyncSyncBridgeRes, SyncAsyncBridgeRes};

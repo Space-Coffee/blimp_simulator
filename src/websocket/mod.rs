@@ -4,14 +4,14 @@ use std::sync::Arc;
 
 use serde_json;
 use tokio;
-use tokio::sync::{broadcast, mpsc, watch, Mutex as TMutex};
+use tokio::sync::{broadcast, mpsc, watch};
 
 use blimp_ground_ws_interface;
 use blimp_ground_ws_interface::{
     BlimpGroundWebsocketStreamPair, MessageG2V, MessageV2G, VizInterest,
 };
 use blimp_onboard_software::obsw_algo;
-use blimp_onboard_software::obsw_algo::{MessageB2G, MessageG2B, SensorType};
+use blimp_onboard_software::obsw_algo::{MessageB2G, MessageG2B};
 
 pub fn handle_ground_ws_connection(
     messages_g2b_tx: mpsc::Sender<MessageG2B>,

@@ -110,7 +110,7 @@ fn setup_headless_render(mut cmds: Commands, asset_server: ResMut<AssetServer>) 
         OnboardCamera,
     ));
 }
-pub fn apply_headless_config(mut app: &mut App, ffplay: bool, debug: bool) {
+pub fn apply_headless_config(app: &mut App, ffplay: bool, debug: bool) {
     let mut args = Vec::<String>::new();
     args.extend_from_slice(
         &[

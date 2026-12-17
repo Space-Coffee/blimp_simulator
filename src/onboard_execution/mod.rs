@@ -6,19 +6,19 @@ use tokio;
 use tokio::sync::{broadcast, mpsc, watch};
 
 use blimp_onboard_software::obsw_algo::{
-    BlimpAction, BlimpEvent, BlimpMainAlgo, BlimpState, MessageB2G, MessageG2B, SensorType,
+    BlimpAction, BlimpEvent, BlimpMainAlgo, MessageB2G, MessageG2B, SensorType,
 };
 use blimp_onboard_software::obsw_interface::BlimpAlgorithm;
 
 use crate::config_file::ConfigFile;
 
-#[derive(Clone)]
-pub enum OnboardSimEvent {
-    MotorUpdate(u8, f32),
-    ServoUpdate(u8, f32),
-    SensorUpdate(SensorType, f64),
-    StateUpdate(BlimpState),
-}
+// #[derive(Clone)]
+// pub enum OnboardSimEvent {
+//     MotorUpdate(u8, f32),
+//     ServoUpdate(u8, f32),
+//     SensorUpdate(SensorType, f64),
+//     StateUpdate(BlimpState),
+// }
 
 pub async fn start_onboard(
     config: Arc<ConfigFile>,
@@ -51,9 +51,9 @@ pub async fn start_onboard(
                         match msg.as_ref() {
                             MessageB2G::Ping(_) => {}
                             MessageB2G::Pong(_) => {}
-                            MessageB2G::ForwardAction(blimp_action) => {}
-                            MessageB2G::ForwardEvent(blimp_event) => {}
-                            MessageB2G::BlimpState(blimp_state) => {}
+                            MessageB2G::ForwardAction(_blimp_action) => {}
+                            MessageB2G::ForwardEvent(_blimp_event) => {}
+                            MessageB2G::BlimpState(_blimp_state) => {}
                         }
                         _ = messages_b2g_tx.send(msg.as_ref().clone());
                     }

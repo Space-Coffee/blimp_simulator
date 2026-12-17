@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use nalgebra;
 use tokio;
-use tokio::sync::{mpsc, oneshot, watch};
+use tokio::sync::{oneshot, watch};
 
 use crate::app::get_app;
 use crate::config_file::read_config;

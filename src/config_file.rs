@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use serde;
 use serde_json;
 use tokio;
