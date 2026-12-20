@@ -1373,6 +1373,7 @@ dependencies = [
 [[package]]
 name = "blimp_onboard_software"
 version = "0.2.0"
+source = "git+https://github.com/Space-Coffee/blimp_onboard_software.git?branch=develop#9e9f6999a8eabd5a01f493467673f12c02f7eb6e"
 dependencies = [
  "nalgebra",
  "num-traits",

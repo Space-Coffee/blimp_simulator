@@ -27,22 +27,22 @@ pub async fn start_sensors(
             let forward = rot_rx.borrow().clone() * Vector3::z();
             let magnetometer_angle = PI - forward.x.atan2(forward.z);
 
-            sensors_tx
+            let res1 = sensors_tx
                 .send((SensorType::AccelerometerX, grav_acc.x as f64))
-                .await
-                .unwrap();
-            sensors_tx
+                .await;
+            let res2 = sensors_tx
                 .send((SensorType::AccelerometerY, grav_acc.y as f64))
-                .await
-                .unwrap();
-            sensors_tx
+                .await;
+            let res3 = sensors_tx
                 .send((SensorType::AccelerometerZ, grav_acc.z as f64))
-                .await
-                .unwrap();
-            sensors_tx
+                .await;
+            let res4 = sensors_tx
                 .send((SensorType::MagnetometerHeading, magnetometer_angle as f64))
-                .await
-                .unwrap();
+                .await;
+            res1.and(res2)
+                .and(res3)
+                .and(res4)
+                .expect("Failed to send sensor data");
 
             tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
         }

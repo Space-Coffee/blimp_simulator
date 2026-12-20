@@ -1,6 +1,6 @@
 use bevy::prelude::{
-    App, Component, FixedUpdate, IntoSystemConfigs, Mat3, Plugin, Quat, Query, Res, Time,
-    Transform, Vec3, With,
+    App, AppExit, Component, EventWriter, FixedUpdate, IntoSystemConfigs, Mat3, Plugin, Quat,
+    Query, Res, Time, Transform, Vec3, With,
 };
 use nalgebra;
 use nalgebra::{Rotation3, Vector3};
@@ -172,28 +172,18 @@ pub fn blimp_drag(mut query: Query<&mut RigidBody>, time: Res<Time>) {
 fn pass_blimp_sim_data(
     query: Query<&RigidBody, With<BlimpComponent>>,
     sa_bridge: Res<SyncAsyncBridgeRes>,
+    mut exit_evt_writer: EventWriter<AppExit>,
 ) {
     let body = query.single();
-    sa_bridge
+    let res1 = sa_bridge
         .pos_tx
         .send((body.body.pos.x, body.body.pos.y, body.body.pos.z))
-        .unwrap();
-    // sa_bridge
-    //     .rot_tx
-    //     .send((
-    //         *body.body.rot_mat.get((0, 0)).unwrap(),
-    //         *body.body.rot_mat.get((0, 1)).unwrap(),
-    //         *body.body.rot_mat.get((0, 2)).unwrap(),
-    //         *body.body.rot_mat.get((1, 0)).unwrap(),
-    //         *body.body.rot_mat.get((1, 1)).unwrap(),
-    //         *body.body.rot_mat.get((1, 2)).unwrap(),
-    //         *body.body.rot_mat.get((2, 0)).unwrap(),
-    //         *body.body.rot_mat.get((2, 1)).unwrap(),
-    //         *body.body.rot_mat.get((2, 2)).unwrap(),
-    //     ))
-    //     .unwrap();
-    sa_bridge
+        .or(Err(()));
+    let res2 = sa_bridge
         .rot_tx
         .send(nalgebra::Rotation3::from_matrix(&body.body.rot_mat))
-        .unwrap();
+        .or(Err(()));
+    if let Err(_) = res1.and(res2) {
+        exit_evt_writer.send(AppExit::Success);
+    }
 }

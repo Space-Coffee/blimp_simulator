@@ -17,7 +17,9 @@ fn render_ffmpeg(
     for dest in dest.iter() {
         if dest.1.is_active {
             let dest = dest.0 .0.clone();
-            let dest = dest.lock().unwrap();
+            let dest = dest
+                .lock()
+                .expect("Failed to lock destination image buffer");
 
             ffmpeg_stdin
                 .write_all(&dest.data)
@@ -39,7 +41,9 @@ fn render_ffmpeg_debug(
     for dest in dest.iter() {
         if dest.1.is_active {
             let dest = dest.0 .0.clone();
-            let dest = dest.lock().unwrap();
+            let dest = dest
+                .lock()
+                .expect("Failed to lock destination image buffer");
 
             let mut fake_data = Vec::new();
             fake_data.resize(dest.data.len(), 0);

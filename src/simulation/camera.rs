@@ -18,8 +18,15 @@ pub fn camera_switch(
     mut ground_camera: Query<&mut Camera, With<GroundCamera>>,
     mut onboard_camera: Query<&mut Camera, (With<OnboardCamera>, Without<GroundCamera>)>,
     mut as_bridge: ResMut<AsyncSyncBridgeRes>,
+    mut exit_evt_writer: EventWriter<AppExit>,
 ) {
-    if !as_bridge.0.camera_index_rx.has_changed().unwrap() {
+    let camera_index_has_changed = if let Ok(x) = as_bridge.0.camera_index_rx.has_changed() {
+        x
+    } else {
+        exit_evt_writer.send(AppExit::Success);
+        return;
+    };
+    if !camera_index_has_changed {
         return;
     }
     let camera_index: u8 = as_bridge.0.camera_index_rx.borrow_and_update().clone();
@@ -34,4 +41,3 @@ pub fn camera_switch(
         }
     }
 }
-
